@@ -1,16 +1,19 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using MineGuardAI.Application.Interfaces.Services;
+using MineGuardAI.Application.Services;
 
-namespace MineGuardAI.Application
+namespace MineGuardAI.Application;
+
+public static class DependencyInjection
 {
-    public static class DependencyInjection
+    public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        public static IServiceCollection AddApplication(this IServiceCollection services)
-        {
-            return services;
-        }
+        services.AddValidatorsFromAssembly(
+            typeof(DependencyInjection).Assembly);
+
+        services.AddScoped<IAuthService, AuthService>();
+
+        return services;
     }
 }

@@ -2,7 +2,11 @@ using Dapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MineGuardAI.Application.Interfaces.Repositories;
+using MineGuardAI.Application.Interfaces.Services;
 using MineGuardAI.Infrastructure.Database;
+using MineGuardAI.Infrastructure.Repositories;
+using MineGuardAI.Infrastructure.Services;
 using Npgsql;
 
 namespace MineGuardAI.Infrastructure;
@@ -36,6 +40,12 @@ public static class DependencyInjection
 
         DefaultTypeMap.MatchNamesWithUnderscores = true;
 
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
+        services.AddSingleton<IPasswordService, PasswordService>();
+        services.AddSingleton<ITokenService, TokenService>();
+        
         return services;
     }
 }
