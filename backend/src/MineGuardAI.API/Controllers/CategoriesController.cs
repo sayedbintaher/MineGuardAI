@@ -1,0 +1,59 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MineGuardAI.API.Extensions;
+using MineGuardAI.Application.DTOs.Categories;
+using MineGuardAI.Application.Interfaces.Services;
+
+namespace MineGuardAI.API.Controllers
+{
+    [ApiController]
+    [Route("api/categories")]
+    public class CategoriesController : ControllerBase
+    {
+        private readonly ICategoryService _categoryService;
+
+        public CategoriesController(ICategoryService categoryService)
+        {
+            _categoryService = categoryService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll([FromQuery]CategoryFilterRequest request,
+                                CancellationToken cancellationToken)
+        {
+            var result = await _categoryService.GetAllAsync(request, cancellationToken);
+
+            return Ok(result);
+        }
+        
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+        {
+            var result = await _categoryService.GetByIdAsync(id, cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpPost]
+        [Authorize(Policy = "AdminOnly")]
+        public async Task<IActionResult> Create([FromBody]CreateCategoryRequest request,
+                                                CancellationToken cancellationToken)
+        {
+            var result = await _categoryService.CreateAsync(request, User.GetUserId(), cancellationToken);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id}, result);
+        }
+        [HttpPut("{id:guid}")]
+        [Authorize(Policy = "AdminOnly")]
+        public async Task<IActionResult> Update(Guid id, [FromBody]UpdateCategoryRequest request,
+                            CancellationToken cancellationToken)
+        {
+            await _categoryService.UpdateAsync(id, request, User.GetUserId(), cancellationToken);
+            return NoContent();
+        }
+
+    }
+}

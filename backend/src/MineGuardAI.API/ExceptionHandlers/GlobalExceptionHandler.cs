@@ -42,6 +42,12 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
                 StatusCodes.Status503ServiceUnavailable,
                 "Service Unavailable",
                 "An external service is temporarily unavailable."),
+            
+            ForbiddenException => (
+                StatusCodes.Status403Forbidden,
+                "Forbidden",
+                exception.Message
+            ),
 
             _ => (
                 StatusCodes.Status500InternalServerError,
