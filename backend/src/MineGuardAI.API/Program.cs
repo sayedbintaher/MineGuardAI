@@ -9,10 +9,6 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --------------------------------------------------
-// Configure Serilog
-// --------------------------------------------------
-
 builder.Host.UseSerilog(
     (context, services, configuration) =>
     {
@@ -31,10 +27,6 @@ builder.Host.UseSerilog(
         }
     });
 
-// --------------------------------------------------
-// Register services
-// --------------------------------------------------
-
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<ValidationFilter>();
@@ -45,13 +37,12 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(
     builder.Configuration);
 
-// JWT, authorization and rate limiting
+
 builder.Services.AddMineGuardAuthentication(
     builder.Configuration);
 
 builder.Services.AddSwaggerDocumentation();
 
-// Exception handling
 builder.Services.AddExceptionHandler<
     GlobalExceptionHandler>();
 
@@ -67,22 +58,14 @@ builder.Services.AddProblemDetails(options =>
     };
 });
 
-// Health checks
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>(
         "postgresql",
         tags: new[] { "ready" },
         timeout: TimeSpan.FromSeconds(10));
 
-// --------------------------------------------------
-// Build application
-// --------------------------------------------------
 
 var app = builder.Build();
-
-// --------------------------------------------------
-// Configure middleware
-// --------------------------------------------------
 
 app.UseSerilogRequestLogging(options =>
 {
@@ -114,13 +97,8 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
-// --------------------------------------------------
-// Map endpoints
-// --------------------------------------------------
-
 app.MapControllers();
 
-// Application liveness
 app.MapHealthChecks(
     "/health/live",
     new HealthCheckOptions
@@ -129,7 +107,6 @@ app.MapHealthChecks(
     })
     .AllowAnonymous();
 
-// Database readiness
 app.MapHealthChecks(
     "/health",
     new HealthCheckOptions
@@ -139,14 +116,6 @@ app.MapHealthChecks(
     })
     .AllowAnonymous();
 
-// --------------------------------------------------
-// Initialize administrator when enabled
-// --------------------------------------------------
-
 await app.SeedAdminAsync();
-
-// --------------------------------------------------
-// Run application
-// --------------------------------------------------
 
 app.Run();
